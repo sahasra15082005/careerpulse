@@ -114,36 +114,8 @@ careerpulse/
 - PUT `/api/mentor-resumes/:id` - Update mentor resume (Owner only)
 - DELETE `/api/mentor-resumes/:id` - Delete mentor resume (Owner only)
 
-## Deployment
 
-### Frontend (Vercel)
 
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Set environment variables in Vercel dashboard:
-   - `REACT_APP_API_URL`: Your backend API URL
-4. Deploy
-
-### Backend (Render)
-
-1. Connect your GitHub repository to Render
-2. Create a new Web Service
-3. Set environment variables:
-   - `MONGODB_URI`: Your MongoDB Atlas connection string
-   - `JWT_SECRET`: Your JWT secret key
-   - `NODE_ENV`: production
-4. Set build command: `cd backend && npm install`
-5. Set start command: `cd backend && npm start`
-6. Deploy
-
-### Database (MongoDB Atlas)
-
-1. Create a MongoDB Atlas account
-2. Create a new cluster
-3. Create a database user
-4. Whitelist your IP addresses
-5. Get your connection string
-6. Update your backend environment variables
 
 ## Features in Detail
 
@@ -177,18 +149,4 @@ careerpulse/
 - Branch and role distribution
 - Average and highest package comparisons
 
-## Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Support
-
-If you encounter any issues or have questions, please create an issue in the GitHub repository.
