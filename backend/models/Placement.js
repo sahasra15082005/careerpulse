@@ -25,20 +25,10 @@ const placementSchema = new mongoose.Schema({
     trim: true,
     maxlength: [100, 'Role cannot exceed 100 characters']
   },
-  highestPackage: {
+  package: {
     type: Number,
-    required: [true, 'Highest package is required'],
+    required: [true, 'Package is required'],
     min: [0, 'Package cannot be negative']
-  },
-  averagePackage: {
-    type: Number,
-    required: [true, 'Average package is required'],
-    min: [0, 'Package cannot be negative']
-  },
-  totalOffers: {
-    type: Number,
-    required: [true, 'Total offers is required'],
-    min: [1, 'Total offers must be at least 1']
   },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,

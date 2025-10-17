@@ -153,17 +153,28 @@ const Register = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="branch" className="form-label">
-                  Branch
+                  Department
                 </label>
-                <input
+                <select
                   id="branch"
                   name="branch"
-                  type="text"
                   value={formData.branch}
                   onChange={handleChange}
                   className={`input-field ${errors.branch ? 'border-red-500 focus:ring-red-500' : ''}`}
-                  placeholder="e.g., CSE, IT"
-                />
+                >
+                  <option value="">Select Department</option>
+                  <option value="CSE">Computer Science and Engineering (CSE)</option>
+                  <option value="IT">Information Technology (IT)</option>
+                  <option value="ISE">Information Science and Engineering (ISE)</option>
+                  <option value="ECE">Electronics and Communication Engineering (ECE)</option>
+                  <option value="CIVIL">Civil Engineering (CIVIL)</option>
+                  <option value="MECHANICAL">Mechanical Engineering (MECHANICAL)</option>
+                  <option value="AIML">Artificial Intelligence and Machine Learning (AIML)</option>
+                  <option value="AIDS">Artificial Intelligence and Data Science (AIDS)</option>
+                  <option value="IOT">Internet of Things (IOT)</option>
+                  <option value="CYBERSECURITY">Cybersecurity (CYBERSECURITY)</option>
+                  <option value="BLOCKCHAIN">Blockchain Technology (BLOCKCHAIN)</option>
+                </select>
                 {errors.branch && (
                   <p className="form-error">{errors.branch}</p>
                 )}
@@ -205,7 +216,6 @@ const Register = () => {
               >
                 <option value="student">Student</option>
                 <option value="mentor">Mentor</option>
-                <option value="admin">Admin</option>
               </select>
             </div>
 

@@ -36,15 +36,9 @@ const placementValidation = [
     .withMessage('Role is required')
     .isLength({ max: 100 })
     .withMessage('Role cannot exceed 100 characters'),
-  body('highestPackage')
+  body('package')
     .isFloat({ min: 0 })
-    .withMessage('Highest package must be a positive number'),
-  body('averagePackage')
-    .isFloat({ min: 0 })
-    .withMessage('Average package must be a positive number'),
-  body('totalOffers')
-    .isInt({ min: 1 })
-    .withMessage('Total offers must be at least 1'),
+    .withMessage('Package must be a positive number'),
   body('description')
     .optional()
     .trim()

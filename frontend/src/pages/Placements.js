@@ -146,14 +146,20 @@ const Placements = () => {
           </div>
           <div>
             <label className="form-label">Branch</label>
-            <input
-              type="text"
+            <select
               name="branch"
               value={filters.branch}
               onChange={handleFilterChange}
-              placeholder="Filter by branch"
               className="input-field"
-            />
+            >
+              <option value="">All Branches</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+              <option value="IT">IT</option>
+            </select>
           </div>
           <div>
             <label className="form-label">Year</label>
@@ -218,7 +224,7 @@ const Placements = () => {
                     Role
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Packages (LPA)
+                    Package (LPA)
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Offers
@@ -248,16 +254,7 @@ const Placements = () => {
                       {placement.role}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <div>
-                        <span className="font-medium text-green-600">
-                          {placement.highestPackage}
-                        </span>
-                        {' / '}
-                        <span className="text-gray-600">
-                          {placement.averagePackage}
-                        </span>
-                      </div>
-                      <div className="text-xs text-gray-500">Max / Avg</div>
+                      {placement.package}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {placement.totalOffers}

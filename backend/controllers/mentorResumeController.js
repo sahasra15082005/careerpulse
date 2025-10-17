@@ -7,12 +7,17 @@ const { validationResult } = require('express-validator');
 // @access  Public
 const getMentorResumes = async (req, res) => {
   try {
+    console.log('Getting mentor resumes with query:', req.query);
     const { page = 1, limit = 10, search } = req.query;
     
     // Build filter object
     const filter = { isPublic: true };
     
     const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    // Test database connection
+    const testCount = await MentorResume.countDocuments();
+    console.log('Total resumes in database:', testCount);
 
     let query = MentorResume.find(filter)
       .populate('mentorId', 'name email branch year isPlaced placedCompany')
@@ -25,7 +30,7 @@ const getMentorResumes = async (req, res) => {
         $or: [
           { description: { $regex: search, $options: 'i' } },
           { experience: { $regex: search, $options: 'i' } },
-          { skills: { $in: [new RegExp(search, 'i')] } }
+          { skills: { $regex: search, $options: 'i' } }
         ]
       });
     }
@@ -33,12 +38,18 @@ const getMentorResumes = async (req, res) => {
     const resumes = await query;
     const total = await MentorResume.countDocuments(filter);
 
-    res.json({
-      resumes,
+    console.log('Found resumes:', resumes.length);
+    console.log('Total count:', total);
+
+    const response = {
+      resumes: resumes || [],
       totalPages: Math.ceil(total / parseInt(limit)),
       currentPage: parseInt(page),
-      total
-    });
+      total: total || 0
+    };
+
+    console.log('Sending response:', response);
+    res.json(response);
   } catch (error) {
     console.error('Get mentor resumes error:', error);
     res.status(500).json({ message: 'Server error' });
@@ -74,13 +85,23 @@ const getMentorResume = async (req, res) => {
 // @access  Private (Mentor only)
 const getMyResume = async (req, res) => {
   try {
+    console.log('Getting my resume for user:', req.user._id, 'Role:', req.user.role);
+    
+    // Check if user is a mentor
+    if (req.user.role !== 'mentor') {
+      console.log('User is not a mentor, role:', req.user.role);
+      return res.status(403).json({ message: 'Access denied. Mentor role required.' });
+    }
+    
     const resume = await MentorResume.findOne({ mentorId: req.user._id })
       .populate('mentorId', 'name email branch year isPlaced placedCompany');
 
     if (!resume) {
+      console.log('No resume found for user:', req.user._id);
       return res.status(404).json({ message: 'No resume found' });
     }
 
+    console.log('Found resume:', resume._id);
     res.json(resume);
   } catch (error) {
     console.error('Get my resume error:', error);
@@ -190,6 +211,11 @@ const deleteMentorResume = async (req, res) => {
 
     if (!resume) {
       return res.status(404).json({ message: 'Resume not found' });
+    }
+
+    // Check if the user is the owner of the resume
+    if (resume.mentorId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to delete this resume' });
     }
 
     await MentorResume.findByIdAndDelete(req.params.id);

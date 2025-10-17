@@ -206,6 +206,19 @@ export const AuthProvider = ({ children }) => {
     return state.user && state.user._id === resourceUserId;
   };
 
+  // Check if user profile is complete
+  const isProfileComplete = () => {
+    if (!state.user) return false;
+    
+    const { name, branch, year } = state.user;
+    return name && branch && year;
+  };
+
+  // Check if user needs to complete profile (only for new users)
+  const needsProfileCompletion = () => {
+    return state.isAuthenticated && state.user?.isNewUser && !isProfileComplete();
+  };
+
   const value = {
     ...state,
     register,
@@ -216,7 +229,9 @@ export const AuthProvider = ({ children }) => {
     loadUser,
     hasRole,
     hasAnyRole,
-    isOwner
+    isOwner,
+    isProfileComplete,
+    needsProfileCompletion
   };
 
   return (

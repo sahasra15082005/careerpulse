@@ -1,6 +1,6 @@
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, getProfile, updateProfile } = require('../controllers/authController');
+const { register, login, getProfile, updateProfile, getPlacedStudents, getPlacedStudentsStats, getPlacementsWithRoles } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();
@@ -65,5 +65,8 @@ router.post('/register', registerValidation, register);
 router.post('/login', loginValidation, login);
 router.get('/profile', protect, getProfile);
 router.put('/profile', protect, updateProfileValidation, updateProfile);
+router.get('/placed-students', protect, getPlacedStudents);
+router.get('/placed-students/stats', protect, getPlacedStudentsStats);
+router.get('/placements-with-roles', protect, getPlacementsWithRoles);
 
 module.exports = router;

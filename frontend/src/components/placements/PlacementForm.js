@@ -10,14 +10,27 @@ const PlacementForm = ({
   title = 'Add Placement Data' 
 }) => {
   const { user } = useAuth();
+  
+  // Predefined lists for branches and roles
+  const branches = [
+    'CSE', 'IT', 'ECE', 'EEE', 'ME', 'CE', 'AE', 'IE', 'BT', 'CHE', 'MT', 'PH', 'CH'
+  ];
+  
+  const roles = [
+    'Software Engineer', 'Software Developer', 'Full Stack Developer', 'Frontend Developer', 
+    'Backend Developer', 'Data Scientist', 'Data Analyst', 'Machine Learning Engineer', 
+    'DevOps Engineer', 'Cloud Engineer', 'Cybersecurity Analyst', 'Network Engineer', 
+    'Database Administrator', 'System Administrator', 'Product Manager', 'Project Manager',
+    'Business Analyst', 'Quality Assurance Engineer', 'Test Engineer', 'UI/UX Designer',
+    'Mobile App Developer', 'Game Developer', 'Embedded Systems Engineer', 'Research Scientist'
+  ];
+  
   const [formData, setFormData] = useState({
     companyName: '',
     year: new Date().getFullYear(),
     branch: '',
     role: '',
-    highestPackage: '',
-    averagePackage: '',
-    totalOffers: '',
+    package: '',
     description: ''
   });
   const [errors, setErrors] = useState({});
@@ -30,9 +43,7 @@ const PlacementForm = ({
         year: placement.year || new Date().getFullYear(),
         branch: placement.branch || '',
         role: placement.role || '',
-        highestPackage: placement.highestPackage || '',
-        averagePackage: placement.averagePackage || '',
-        totalOffers: placement.totalOffers || '',
+        package: placement.package || '',
         description: placement.description || ''
       });
     } else {
@@ -41,9 +52,7 @@ const PlacementForm = ({
         year: new Date().getFullYear(),
         branch: user?.branch || '',
         role: '',
-        highestPackage: '',
-        averagePackage: '',
-        totalOffers: '',
+        package: '',
         description: ''
       });
     }
@@ -84,20 +93,8 @@ const PlacementForm = ({
       newErrors.role = 'Role is required';
     }
 
-    if (!formData.highestPackage || formData.highestPackage <= 0) {
-      newErrors.highestPackage = 'Highest package must be greater than 0';
-    }
-
-    if (!formData.averagePackage || formData.averagePackage <= 0) {
-      newErrors.averagePackage = 'Average package must be greater than 0';
-    }
-
-    if (!formData.totalOffers || formData.totalOffers < 1) {
-      newErrors.totalOffers = 'Total offers must be at least 1';
-    }
-
-    if (parseFloat(formData.averagePackage) > parseFloat(formData.highestPackage)) {
-      newErrors.averagePackage = 'Average package cannot be greater than highest package';
+    if (!formData.package || formData.package <= 0) {
+      newErrors.package = 'Package must be greater than 0';
     }
 
     setErrors(newErrors);
@@ -114,9 +111,7 @@ const PlacementForm = ({
       await onSubmit({
         ...formData,
         year: parseInt(formData.year),
-        highestPackage: parseFloat(formData.highestPackage),
-        averagePackage: parseFloat(formData.averagePackage),
-        totalOffers: parseInt(formData.totalOffers)
+        package: parseFloat(formData.package)
       });
       onClose();
     } catch (error) {
@@ -176,14 +171,19 @@ const PlacementForm = ({
 
                   <div>
                     <label className="form-label">Branch *</label>
-                    <input
-                      type="text"
+                    <select
                       name="branch"
                       value={formData.branch}
                       onChange={handleChange}
                       className={`input-field ${errors.branch ? 'border-red-500 focus:ring-red-500' : ''}`}
-                      placeholder="e.g., CSE, IT"
-                    />
+                    >
+                      <option value="">Select Branch</option>
+                      {branches.map((branch) => (
+                        <option key={branch} value={branch}>
+                          {branch}
+                        </option>
+                      ))}
+                    </select>
                     {errors.branch && (
                       <p className="form-error">{errors.branch}</p>
                     )}
@@ -192,68 +192,38 @@ const PlacementForm = ({
 
                 <div>
                   <label className="form-label">Role *</label>
-                  <input
-                    type="text"
+                  <select
                     name="role"
                     value={formData.role}
                     onChange={handleChange}
                     className={`input-field ${errors.role ? 'border-red-500 focus:ring-red-500' : ''}`}
-                    placeholder="e.g., Software Engineer, Data Scientist"
-                  />
+                  >
+                    <option value="">Select Role</option>
+                    {roles.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
+                    ))}
+                  </select>
                   {errors.role && (
                     <p className="form-error">{errors.role}</p>
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="form-label">Highest Package (LPA) *</label>
-                    <input
-                      type="number"
-                      name="highestPackage"
-                      value={formData.highestPackage}
-                      onChange={handleChange}
-                      step="0.1"
-                      min="0"
-                      className={`input-field ${errors.highestPackage ? 'border-red-500 focus:ring-red-500' : ''}`}
-                      placeholder="0.0"
-                    />
-                    {errors.highestPackage && (
-                      <p className="form-error">{errors.highestPackage}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="form-label">Average Package (LPA) *</label>
-                    <input
-                      type="number"
-                      name="averagePackage"
-                      value={formData.averagePackage}
-                      onChange={handleChange}
-                      step="0.1"
-                      min="0"
-                      className={`input-field ${errors.averagePackage ? 'border-red-500 focus:ring-red-500' : ''}`}
-                      placeholder="0.0"
-                    />
-                    {errors.averagePackage && (
-                      <p className="form-error">{errors.averagePackage}</p>
-                    )}
-                  </div>
-                </div>
-
                 <div>
-                  <label className="form-label">Total Offers *</label>
+                  <label className="form-label">Package (LPA) *</label>
                   <input
                     type="number"
-                    name="totalOffers"
-                    value={formData.totalOffers}
+                    name="package"
+                    value={formData.package}
                     onChange={handleChange}
-                    min="1"
-                    className={`input-field ${errors.totalOffers ? 'border-red-500 focus:ring-red-500' : ''}`}
-                    placeholder="1"
+                    step="0.1"
+                    min="0"
+                    className={`input-field ${errors.package ? 'border-red-500 focus:ring-red-500' : ''}`}
+                    placeholder="0.0"
                   />
-                  {errors.totalOffers && (
-                    <p className="form-error">{errors.totalOffers}</p>
+                  {errors.package && (
+                    <p className="form-error">{errors.package}</p>
                   )}
                 </div>
 

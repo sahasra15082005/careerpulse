@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, isProfileComplete } = useAuth();
   const [formData, setFormData] = useState({
     name: user?.name || '',
     branch: user?.branch || '',
     year: user?.year || '',
-    isPlaced: user?.isPlaced || false,
-    placedCompany: user?.placedCompany || ''
+    isPlaced: user?.role !== 'student' ? (user?.isPlaced || false) : false,
+    placedCompany: user?.role !== 'student' ? (user?.placedCompany || '') : ''
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [isFirstTime, setIsFirstTime] = useState(false);
+
+  // Check if this is the first time creating profile (only for new users)
+  useEffect(() => {
+    setIsFirstTime(user?.isNewUser && !isProfileComplete());
+  }, [user?.isNewUser, isProfileComplete]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -45,7 +51,7 @@ const Profile = () => {
       newErrors.year = 'Year must be between 1 and 4';
     }
 
-    if (formData.isPlaced && !formData.placedCompany.trim()) {
+    if (user?.role !== 'student' && formData.isPlaced && !formData.placedCompany.trim()) {
       newErrors.placedCompany = 'Company name is required if you are placed';
     }
 
@@ -61,6 +67,9 @@ const Profile = () => {
     setLoading(true);
     try {
       await updateProfile(formData);
+      if (isFirstTime) {
+        toast.success('Welcome! Your profile has been set up successfully. You can now access all features.');
+      }
     } catch (error) {
       console.error('Error updating profile:', error);
     } finally {
@@ -83,8 +92,34 @@ const Profile = () => {
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
-        <p className="text-gray-600">Manage your account information</p>
+        <h1 className="text-2xl font-bold text-gray-900">
+          {isFirstTime ? 'Complete Your Profile' : 'Profile'}
+        </h1>
+        <p className="text-gray-600">
+          {isFirstTime 
+            ? 'Please complete your profile information to continue using the platform' 
+            : 'Manage your account information'
+          }
+        </p>
+        {isFirstTime && (
+          <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-blue-800">
+                  Profile Setup Required
+                </h3>
+                <div className="mt-2 text-sm text-blue-700">
+                  <p>Your profile is incomplete. Please fill in the required information below to access all features of the platform.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Profile Card */}
@@ -168,34 +203,38 @@ const Profile = () => {
             </div>
           </div>
 
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              name="isPlaced"
-              checked={formData.isPlaced}
-              onChange={handleChange}
-              className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
-            />
-            <label className="ml-2 block text-sm text-gray-900">
-              I am placed
-            </label>
-          </div>
+          {user?.role !== 'student' && (
+            <>
+              <div className="flex items-center">
+                <input
+                  type="checkbox"
+                  name="isPlaced"
+                  checked={formData.isPlaced}
+                  onChange={handleChange}
+                  className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+                />
+                <label className="ml-2 block text-sm text-gray-900">
+                  I am placed
+                </label>
+              </div>
 
-          {formData.isPlaced && (
-            <div>
-              <label className="form-label">Company Name *</label>
-              <input
-                type="text"
-                name="placedCompany"
-                value={formData.placedCompany}
-                onChange={handleChange}
-                className={`input-field ${errors.placedCompany ? 'border-red-500 focus:ring-red-500' : ''}`}
-                placeholder="Enter company name"
-              />
-              {errors.placedCompany && (
-                <p className="form-error">{errors.placedCompany}</p>
+              {formData.isPlaced && (
+                <div>
+                  <label className="form-label">Company Name *</label>
+                  <input
+                    type="text"
+                    name="placedCompany"
+                    value={formData.placedCompany}
+                    onChange={handleChange}
+                    className={`input-field ${errors.placedCompany ? 'border-red-500 focus:ring-red-500' : ''}`}
+                    placeholder="Enter company name"
+                  />
+                  {errors.placedCompany && (
+                    <p className="form-error">{errors.placedCompany}</p>
+                  )}
+                </div>
               )}
-            </div>
+            </>
           )}
 
           <div className="flex justify-end space-x-3">
@@ -204,7 +243,10 @@ const Profile = () => {
               disabled={loading}
               className="btn-primary"
             >
-              {loading ? 'Updating...' : 'Update Profile'}
+              {loading 
+                ? (isFirstTime ? 'Creating Profile...' : 'Updating...') 
+                : (isFirstTime ? 'Complete Profile' : 'Update Profile')
+              }
             </button>
           </div>
         </form>

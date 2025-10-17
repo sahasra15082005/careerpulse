@@ -39,6 +39,9 @@ export const authAPI = {
   register: (userData) => api.post('/auth/register', userData),
   getProfile: () => api.get('/auth/profile'),
   updateProfile: (userData) => api.put('/auth/profile', userData),
+  getPlacedStudents: (params) => api.get('/auth/placed-students', { params }),
+  getPlacedStudentsStats: (params) => api.get('/auth/placed-students/stats', { params }),
+  getPlacementsWithRoles: (params) => api.get('/auth/placements-with-roles', { params }),
 };
 
 // Placement API

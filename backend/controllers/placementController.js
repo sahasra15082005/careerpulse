@@ -55,14 +55,13 @@ const getPlacementStats = async (req, res) => {
       {
         $group: {
           _id: '$companyName',
-          totalOffers: { $sum: '$totalOffers' },
-          avgPackage: { $avg: '$averagePackage' },
-          maxPackage: { $max: '$highestPackage' },
-          minPackage: { $min: '$averagePackage' },
+          avgPackage: { $avg: '$package' },
+          maxPackage: { $max: '$package' },
+          minPackage: { $min: '$package' },
           count: { $sum: 1 }
         }
       },
-      { $sort: { totalOffers: -1 } }
+      { $sort: { count: -1 } }
     ]);
 
     // Year-wise trends
@@ -71,9 +70,8 @@ const getPlacementStats = async (req, res) => {
       {
         $group: {
           _id: '$year',
-          totalOffers: { $sum: '$totalOffers' },
-          avgPackage: { $avg: '$averagePackage' },
-          maxPackage: { $max: '$highestPackage' },
+          avgPackage: { $avg: '$package' },
+          maxPackage: { $max: '$package' },
           count: { $sum: 1 }
         }
       },
@@ -86,13 +84,12 @@ const getPlacementStats = async (req, res) => {
       {
         $group: {
           _id: '$branch',
-          totalOffers: { $sum: '$totalOffers' },
-          avgPackage: { $avg: '$averagePackage' },
-          maxPackage: { $max: '$highestPackage' },
+          avgPackage: { $avg: '$package' },
+          maxPackage: { $max: '$package' },
           count: { $sum: 1 }
         }
       },
-      { $sort: { totalOffers: -1 } }
+      { $sort: { count: -1 } }
     ]);
 
     // Role distribution
@@ -101,12 +98,11 @@ const getPlacementStats = async (req, res) => {
       {
         $group: {
           _id: '$role',
-          totalOffers: { $sum: '$totalOffers' },
-          avgPackage: { $avg: '$averagePackage' },
+          avgPackage: { $avg: '$package' },
           count: { $sum: 1 }
         }
       },
-      { $sort: { totalOffers: -1 } }
+      { $sort: { count: -1 } }
     ]);
 
     res.json({

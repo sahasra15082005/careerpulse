@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { placementAPI } from '../services/api';
+import { authAPI } from '../services/api';
 import PlacementChart from '../components/charts/PlacementChart';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import toast from 'react-hot-toast';
@@ -20,11 +20,74 @@ const Dashboard = () => {
   const fetchStats = async () => {
     try {
       setLoading(true);
-      const response = await placementAPI.getPlacementStats(filters);
-      setStats(response.data);
+      console.log('Fetching dashboard stats...');
+      
+      // Fetch placement data for all charts
+      const placementsResponse = await authAPI.getPlacementsWithRoles(filters);
+      
+      console.log('Placements response:', placementsResponse.data);
+      
+      const placements = placementsResponse.data.placements || [];
+      
+      // Create all stats from placements data
+      const companyStats = placements.reduce((acc, placement) => {
+        const existingCompany = acc.find(item => item._id === placement.companyName);
+        if (existingCompany) {
+          existingCompany.count += 1;
+        } else {
+          acc.push({ _id: placement.companyName, count: 1 });
+        }
+        return acc;
+      }, []);
+      
+      const yearStats = placements.reduce((acc, placement) => {
+        const existingYear = acc.find(item => item._id === placement.year);
+        if (existingYear) {
+          existingYear.count += 1;
+        } else {
+          acc.push({ _id: placement.year, count: 1 });
+        }
+        return acc;
+      }, []);
+      
+      const branchStats = placements.reduce((acc, placement) => {
+        const existingBranch = acc.find(item => item._id === placement.branch);
+        if (existingBranch) {
+          existingBranch.count += 1;
+        } else {
+          acc.push({ _id: placement.branch, count: 1 });
+        }
+        return acc;
+      }, []);
+      
+      const roleStats = placements.reduce((acc, placement) => {
+        const existingRole = acc.find(item => item._id === placement.role);
+        if (existingRole) {
+          existingRole.count += 1;
+        } else {
+          acc.push({ _id: placement.role, count: 1 });
+        }
+        return acc;
+      }, []);
+      
+      // Sort all stats by count
+      companyStats.sort((a, b) => b.count - a.count);
+      yearStats.sort((a, b) => a._id - b._id); // Sort years ascending
+      branchStats.sort((a, b) => b.count - a.count);
+      roleStats.sort((a, b) => b.count - a.count);
+      
+      console.log('Final stats:', { companyStats, yearStats, branchStats, roleStats });
+      
+      setStats({
+        companyStats,
+        yearStats,
+        branchStats,
+        roleStats
+      });
     } catch (error) {
       console.error('Error fetching stats:', error);
-      toast.error('Failed to fetch placement statistics');
+      console.error('Error details:', error.response?.data);
+      toast.error('Failed to fetch statistics');
     } finally {
       setLoading(false);
     }
@@ -95,6 +158,9 @@ const Dashboard = () => {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">No data available</p>
+        <p className="text-sm text-gray-400 mt-2">
+          Try adding some placement data or check your connection.
+        </p>
       </div>
     );
   }
@@ -105,7 +171,7 @@ const Dashboard = () => {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600">Placement statistics and insights</p>
+          <p className="text-gray-600">Placed students statistics and insights</p>
         </div>
       </div>
 
@@ -144,6 +210,9 @@ const Dashboard = () => {
               className="input-field"
             >
               <option value="">All Years</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
               <option value="2023">2023</option>
               <option value="2022">2022</option>
               <option value="2021">2021</option>
@@ -156,19 +225,37 @@ const Dashboard = () => {
       {/* Company Statistics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="chart-container">
-          <h3 className="text-lg font-semibold mb-4">Top Companies by Offers</h3>
-          <PlacementChart
-            data={prepareChartData(stats.companyStats?.slice(0, 8) || [], '_id', 'totalOffers', 'Total Offers')}
-            type="bar"
-          />
+          <h3 className="text-lg font-semibold mb-4">Top Companies by Placed Students</h3>
+          {stats.companyStats && stats.companyStats.length > 0 ? (
+            <PlacementChart
+              data={prepareChartData(stats.companyStats.slice(0, 8), '_id', 'count', 'Number of Placements')}
+              type="bar"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-80 text-gray-500">
+              <div className="text-center">
+                <p>No company data available</p>
+                <p className="text-sm">Add some placement records to see statistics</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="chart-container">
-          <h3 className="text-lg font-semibold mb-4">Average Package by Company</h3>
-          <PlacementChart
-            data={prepareChartData(stats.companyStats?.slice(0, 8) || [], '_id', 'avgPackage', 'Average Package (LPA)')}
-            type="bar"
-          />
+          <h3 className="text-lg font-semibold mb-4">Year-wise Placed Students</h3>
+          {stats.yearStats && stats.yearStats.length > 0 ? (
+            <PlacementChart
+              data={prepareChartData(stats.yearStats.slice(0, 8), '_id', 'count', 'Number of Placements')}
+              type="bar"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-80 text-gray-500">
+              <div className="text-center">
+                <p>No year data available</p>
+                <p className="text-sm">Add some placement records to see statistics</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -176,18 +263,36 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="chart-container">
           <h3 className="text-lg font-semibold mb-4">Year-wise Placement Trends</h3>
-          <PlacementChart
-            data={prepareLineChartData(stats.yearStats || [], '_id', 'totalOffers', 'Total Offers')}
-            type="line"
-          />
+          {stats.yearStats && stats.yearStats.length > 0 ? (
+            <PlacementChart
+              data={prepareLineChartData(stats.yearStats, '_id', 'count', 'Number of Placements')}
+              type="line"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-80 text-gray-500">
+              <div className="text-center">
+                <p>No year data available</p>
+                <p className="text-sm">Add some placement records to see statistics</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="chart-container">
-          <h3 className="text-lg font-semibold mb-4">Year-wise Average Package</h3>
-          <PlacementChart
-            data={prepareLineChartData(stats.yearStats || [], '_id', 'avgPackage', 'Average Package (LPA)')}
-            type="line"
-          />
+          <h3 className="text-lg font-semibold mb-4">Branch-wise Placements</h3>
+          {stats.branchStats && stats.branchStats.length > 0 ? (
+            <PlacementChart
+              data={prepareLineChartData(stats.branchStats, '_id', 'count', 'Number of Placements')}
+              type="line"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-80 text-gray-500">
+              <div className="text-center">
+                <p>No branch data available</p>
+                <p className="text-sm">Add some placement records to see statistics</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -195,18 +300,36 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="chart-container">
           <h3 className="text-lg font-semibold mb-4">Branch-wise Distribution</h3>
-          <PlacementChart
-            data={prepareChartData(stats.branchStats?.slice(0, 6) || [], '_id', 'totalOffers', 'Total Offers')}
-            type="doughnut"
-          />
+          {stats.branchStats && stats.branchStats.length > 0 ? (
+            <PlacementChart
+              data={prepareChartData(stats.branchStats.slice(0, 6), '_id', 'count', 'Number of Placements')}
+              type="doughnut"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-80 text-gray-500">
+              <div className="text-center">
+                <p>No branch data available</p>
+                <p className="text-sm">Add some placement records to see statistics</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="chart-container">
           <h3 className="text-lg font-semibold mb-4">Role Distribution</h3>
-          <PlacementChart
-            data={prepareChartData(stats.roleStats?.slice(0, 6) || [], '_id', 'totalOffers', 'Total Offers')}
-            type="doughnut"
-          />
+          {stats.roleStats && stats.roleStats.length > 0 ? (
+            <PlacementChart
+              data={prepareChartData(stats.roleStats.slice(0, 6), '_id', 'count', 'Number of Placements')}
+              type="doughnut"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-80 text-gray-500">
+              <div className="text-center">
+                <p>No role data available</p>
+                <p className="text-sm">Add some placement records to see statistics</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -214,9 +337,9 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="stat-card">
           <div className="stat-value text-primary-600">
-            {stats.companyStats?.reduce((sum, item) => sum + item.totalOffers, 0) || 0}
+            {stats.companyStats?.reduce((sum, item) => sum + item.count, 0) || 0}
           </div>
-          <div className="stat-label">Total Offers</div>
+          <div className="stat-label">Total Placements</div>
         </div>
         <div className="stat-card">
           <div className="stat-value text-green-600">
@@ -232,9 +355,9 @@ const Dashboard = () => {
         </div>
         <div className="stat-card">
           <div className="stat-value text-purple-600">
-            {Math.round(stats.companyStats?.reduce((sum, item) => sum + item.avgPackage, 0) / (stats.companyStats?.length || 1)) || 0}
+            {stats.roleStats?.length || 0}
           </div>
-          <div className="stat-label">Avg Package (LPA)</div>
+          <div className="stat-label">Roles</div>
         </div>
       </div>
     </div>

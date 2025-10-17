@@ -13,6 +13,7 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/Dashboard';
 import Placements from './pages/Placements';
+import PlacedStudents from './pages/PlacedStudents';
 import Resources from './pages/Resources';
 import MentorResumes from './pages/MentorResumes';
 import Profile from './pages/Profile';
@@ -20,7 +21,7 @@ import NotFound from './pages/NotFound';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
-  const { isAuthenticated, loading, hasAnyRole } = useAuth();
+  const { isAuthenticated, loading, hasAnyRole, needsProfileCompletion } = useAuth();
 
   if (loading) {
     return <LoadingSpinner />;
@@ -28,6 +29,11 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Check if profile needs completion (except for profile page itself)
+  if (needsProfileCompletion() && window.location.pathname !== '/profile') {
+    return <Navigate to="/profile" replace />;
   }
 
   if (allowedRoles.length > 0 && !hasAnyRole(allowedRoles)) {
@@ -137,6 +143,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Placements />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/placed-students" 
+                element={
+                  <ProtectedRoute>
+                    <PlacedStudents />
                   </ProtectedRoute>
                 } 
               />

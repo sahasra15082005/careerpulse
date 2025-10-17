@@ -182,6 +182,11 @@ const deleteResource = async (req, res) => {
       return res.status(404).json({ message: 'Resource not found' });
     }
 
+    // Check if the user is the owner of the resource or an admin
+    if (resource.createdBy.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to delete this resource' });
+    }
+
     await Resource.findByIdAndDelete(req.params.id);
 
     res.json({ message: 'Resource deleted successfully' });

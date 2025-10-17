@@ -43,6 +43,10 @@ const userSchema = new mongoose.Schema({
   placedCompany: {
     type: String,
     trim: true
+  },
+  isNewUser: {
+    type: Boolean,
+    default: true
   }
 }, {
   timestamps: true
